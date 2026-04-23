@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>🥵 TODAY 🥶</title>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  /* --- 1. 기본 스타일 설정 --- */
+  body {
+    font-family: 'Noto Sans KR', 'Nanum Gothic', sans-serif;
+    margin: 0; padding: 0;
+    display: flex; justify-content: center; align-items: center;
+    min-height: 100vh;
+    background: linear-gradient(to bottom, #f0f8ff, #e6f7ff); /* 연한 하늘색 그라데이션 배경 */
+    color: #333;
+  }
+  /* 앱 컨테이너 (휴대폰 화면처럼 보이게) */
+  .app-container {
+    width: 400px; /* 휴대폰 화면 가로 크기 */
+    height: 750px; /* 휴대폰 화면 세로 크기 */
+    background-color: #ffffff; /* 앱 배경색 */
+    border-radius: 25px; /* 더 둥글게 */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15); /* 그림자 강화 */
+    display: flex;
+    flex-direction: column;
+    overflow: hidden; /* 내용이 넘치면 숨기기 */
+    position: relative; /* 자식 요소들 위치 기준 */
+    transform: scale(0.95); /* 살짝 작게 보여서 더 휴대폰 같게 */
+    transition: transform 0.3s ease; /* 부드러운 전환 효과 */
+  }
+  .app-container:hover {
+    transform: scale(1); /* 마우스 올리면 살짝 커지는 효과 */
+  }
+  /* 상단 바 */
+  .header {
+    background: linear-gradient(to right, #b0e0e6, #add8e6); /* 예쁜 그라데이션 헤더 */
+    color: #2c3e50; /* 진한 글자색 */
+    padding: 15px;
+    text-align: center;
+    font-size: 1.1em;
+    font-weight: bold;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); /* 그림자 강화 */
+    position: relative; /* 마스코트 기준 */
+  }
+  .header h1 {
+    margin: 0;
+    font-size: 1.4em; /* 제목 크기 키우기 */
+    color: #2c3e50;
+  }
+  .header p {
+    margin: 5px 0 0;
+    font-size: 0.9em;
+    color: #555;
+    opacity: 0.8; /* 살짝 투명하게 */
+  }
+  /* 컨텐츠 영역 */
+  .content {
+    flex-grow: 1; /* 남은 공간을 모두 차지 */
+    background-color: #ffffff;
+    padding: 20px; /* 패딩 키우기 */
+    overflow-y: auto; /* 내용이 넘치면 스크롤 가능 */
+    -webkit-overflow-scrolling: touch; /* 부드러운 스크롤 (모바일) */
+    line-height: 1.7; /* 줄 간격 조절 */
+    color: #333333;
+  }
+  /* --- 2. 하단 내비게이션 메뉴 (5가지 버튼) --- */
+  .navbar {
+    display: flex;
+    width: 100%;
+    background-color: #e0f2f7; /* 밝은 배경색 */
+    box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.05); /* 그림자 강화 */
+    padding: 8px 0; /* 패딩 조절 */
+    border-top: 1px solid #c0e6f2; /* 상단 구분선 */
+  }
+  .navbar button {
+    flex: 1; /* 버튼들이 균등하게 공간 차지 */
+    background-color: transparent;
+    border: none;
+    color: #666; /* 기본 글자색 */
+    padding: 10px 0;
+    font-size: 0.9em;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s, transform 0.2s; /* 호버 시 트랜지션 추가 */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px; /* 아이콘과 텍스트 사이 간격 */
+    font-weight: 600;
+  }
+  .navbar button.active,
+  .navbar button:hover {
+    background-color: #b3e0ed; /* 호버/활성 색상 */
+    color: #333333; /* 글자색 더 선명하게 */
+    transform: translateY(-2px); /* 살짝 위로 올라오는 효과 */
+  }
+  .navbar button.active {
+    box-shadow: inset 0 -3px 0 #3498db; /* 활성화 버튼 아래 파란색 선 */
+  }
+  .navbar button .icon {
+    font-size: 1.7em; /* 아이콘 크기 */
+  }
+  /* --- 3. 각 페이지 타이틀 스타일 --- */
+  .page-title {
+    font-size: 1.6em; /* 페이지 타이틀 크기 키우기 */
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 25px;
+    color: #2c3e50;
+    position: relative;
+    padding-bottom: 10px;
+  }
+  .page-title::after { /* 밑줄 추가 */
+    content: '';
+    display: block;
+    width: 50px;
+    height: 3px;
+    background-color: #3498db;
+    margin: 10px auto 0;
+    border-radius: 2px;
+  }
+  /* --- 날씨 페이지 --- */
+  .weather-summary {
+    background-color: #f8fcfd; /* 밝은 배경 */
+    border-radius: 12px; /* 모서리 둥글게 */
+    padding: 20px; /* 패딩 키우기 */
+    margin-bottom: 25px;
+    border: 1px solid #d0eef7; /* 테두리 색상 */
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05); /* 그림자 */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .weather-summary h2 {
+    font-size: 1.4em; /* 도시명 크기 */
+    color: #0056b3;
+    margin-top: 0;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .weather-summary img.weather-icon-large {
+    width: 120px;
+    height: 120px;
+    margin: 10px 0;
+    filter: drop-shadow(2px 2px 5px rgba(0,0,0,0.2));
+  }
+  .weather-summary .temp-main {
+    font-size: 2.8em; /* 현재 온도 매우 크게 */
+    font-weight: 700;
+    color: #3498db; /* 파란색 */
+    margin-bottom: 5px;
+  }
+  .weather-summary .feels-like {
+    font-size: 1.1em;
+    color: #666;
+    margin-bottom: 15px;
+  }
+  .weather-summary .description {
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #555;
+    margin-bottom: 15px;
+  }
+  .weather-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* 2열 배치 */
+    gap: 15px; /* 간격 */
+    width: 100%;
+    padding-top: 20px;
+    border-top: 1px dashed #e0e0e0;
+  }
+  .weather-details div {
+    background-color: #f0f8ff; /* 세부 정보 배경 */
+    border-radius: 8px;
+    padding: 10px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+    text-align: left;
+  }
+  .weather-details span.label {
+    font-weight: bold;
+    color: #555;
+    font-size: 0.9em;
+    display: block; /* 라벨과 값 분리 */
+    margin-bottom: 3px;
+  }
+  .weather-details span.value {
+    color: #333;
+    font-size: 1em;
+  }
+  .weather-refresh-btn {
+    display: block;
+    width: 90%; /* 버튼 너비 키우기 */
+    margin: 30px auto 10px; /* 여백 조절 */
+    padding: 12px 15px; /* 패딩 키우기 */
+    background-color: #add8e6;
+    color: #333;
+    border: none;
+    border-radius: 8px; /* 모서리 둥글게 */
+    font-size: 1.1em;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s, transform 0.2s;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* 그림자 */
+  }
+  .weather-refresh-btn:hover {
+    background-color: #87ceeb;
+    color: #fff;
+    transform: translateY(-2px); /* 살짝 위로 */
+  }
+  .error-message {
+    color: #e74c3c;
+    font-weight: bold;
+    font-size: 1.1em;
+    line-height: 1.5;
+    padding: 15px;
+    border: 2px dashed #e74c3c;
+    border-radius: 10px;
+    margin-top: 20px;
+    background-color: #ffeaea;
+  }
+  /* --- 오누리 페이지 (이모지 & 컬러) --- */
+  .onuri-display {
+    text-align: center;
+    padding: 20px 0;
+  }
+  .onuri-avatar {
+    width: 160px; /* 오누리 이모지 크기 */
+    height: 160px;
+    background-color: #fffacd; /* 밝은 노란색 배경 */
+    border-radius: 50%;
+    border: 4px solid #ffd700; /* 황금색 테두리 */
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    display: flex; justify-content:center; align-items:center;
+    font-size: 6em; line-height:1;
+    font-family: "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Segoe UI Symbol",sans-serif; /* 이모지 폰트 강제 */
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    cursor: pointer; user-select: none;
+  }
+  .onuri-avatar:active { transform: scale(0.95); }
+  .onuri-message-bubble {
+    background: #e6f7ff; border-radius: 25px; padding: 18px 22px;
+    margin: 20px auto; max-width:85%; position: relative;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    font-size: 1.2em; color: #333; text-align: center;
+  }
+  .onuri-message-bubble::before {
+    content: ''; position: absolute; bottom: -15px; left:50%;
+    transform: translateX(-50%) rotate(45deg);
+    width: 25px; height: 25px; background: #e6f7ff;
+    border-radius: 8px; z-index: -1;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  }
+  .onuri-talk-btn {
+    display: block; width: 75%; margin: 30px auto;
+    padding: 15px 20px; background-color: #add8e6; color:#333;
+    border:none; border-radius: 30px; font-size: 1.2em;
+    cursor:pointer; transition: background-color 0.2s,color 0.2s,transform 0.2s;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+  }
+  .onuri-talk-btn:hover { background-color: #87ceeb; color: #fff; transform: translateY(-3px); }
+  /* --- 계획 페이지 --- */
+  .plan-input-section {
+    background-color: #f7f9fa; border-radius: 12px;
+    padding: 20px; margin-bottom: 25px;
+    border: 1px solid #e9edf1; box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+  }
+  .plan-input-section div { display: flex; align-items: center; margin-bottom: 12px; }
+  .plan-input-section label { width: 90px; font-weight: bold; font-size: 1em; color: #555; flex-shrink: 0; }
+  .plan-input-section input[type="text"] {
+    flex: 1; padding: 10px 12px; border: 1px solid #ccc;
+    border-radius: 8px; font-size: 1em;
+  }
+  .plan-add-btn {
+    display: block; width: 95%; margin: 18px auto 0;
+    padding: 12px 15px; background-color: #aaffee; color:#333;
+    border:none; border-radius: 8px; font-size: 1.1em;
+    cursor:pointer; transition: background-color 0.2s,transform 0.2s;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.08);
+  }
+  .plan-add-btn:hover { background-color: #88ddff; transform: translateY(-2px); }
+  .plan-list {
+    margin-top: 25px; background-color: #f8f8f8;
+    border-radius: 12px; padding: 20px;
+    border: 1px solid #eee; box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+  }
+  .plan-list h3 {
+    font-size: 1.2em; color: #2c3e50; margin-bottom: 15px;
+    padding-bottom: 8px; border-bottom: 2px solid #e0e0e0;
+  }
+  .plan-item { border-bottom: 1px dashed #e0e0e0; padding-bottom: 12px; margin-bottom: 12px; }
+  .plan-item:last-child { border-bottom: none; margin-bottom: 0; }
+  .plan-item strong { font-size: 1.05em; color: #0056b3; margin: 0 0 5px 0; display: block; }
+  .plan-item span { font-size: 0.9em; color: #666; margin: 0; display: block; }
+  .no-plans { text-align: center; color: #888; font-size: 1em; margin-top: 10px; }
+  /* --- 꿀팁 페이지 --- */
+  .tips-ranking { text-align: center; margin-bottom: 30px; }
+  .medal { font-size: 2.8em; margin-right: 8px; vertical-align: middle; }
+  .rank-item {
+    background-color: #fdfae6; border-radius: 12px; padding: 15px;
+    margin-bottom: 12px; font-size: 1.2em; font-weight: bold;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .rank-item.silver { background-color: #eff3f5; }
+  .rank-item.bronze { background-color: #edeadc; }
+  .other-tips { margin-top: 35px; border-top: 1px dashed #cccccc; padding-top: 25px; }
+  .other-tips h3 {
+    font-size: 1.3em; text-align: center; margin-bottom: 20px;
+    color: #2c3e50; position: relative; padding-bottom: 8px;
+  }
+  .other-tips h3::after {
+    content: ''; display: block; width: 40px; height: 2px;
+    background-color: #3498db; margin: 8px auto 0; border-radius: 1px;
+  }
+  .other-tips ul { list-style: none; padding: 0; margin: 0; }
+  .other-tips li {
+    background-color: #f8f8f8; border-radius: 10px; padding: 12px 18px;
+    margin-bottom: 12px; font-size: 1em; color: #555; line-height: 1.6;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  }
+  /* --- 옷차림 페이지 --- */
+  .outfit-recommendation h2 {
+    font-size: 1.3em; color: #0056b3; margin-top: 0; margin-bottom: 15px;
+    text-align: center; padding-bottom: 8px; border-bottom: 1px dashed #e0e0e0;
+  }
+  .current-weather-info {
+    background-color: #e6f7ff; border-radius: 10px; padding: 12px 18px;
+    margin-bottom: 25px; text-align: center; font-size: 1em; color: #333;
+    border: 1px solid #cceeff; box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+  }
+  .category-recommendation {
+    margin-bottom: 25px; border: 1px solid #e0e0e0; border-radius: 12px;
+    padding: 18px; background-color: #fcfcfc;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+  }
+  .category-recommendation h3 {
+    font-size: 1.15em; color: #0056b3; margin-top: 0; margin-bottom: 12px;
+    padding-bottom: 8px; border-bottom: 1px solid #eeeeee;
+  }
+  .category-recommendation ul { list-style: none; padding: 0; margin: 0; }
+  .category-recommendation li {
+    font-size: 0.95em; margin-bottom: 8px; color: #555;
+    padding-left: 10px; position: relative;
+  }
+  .category-recommendation li::before {
+    content: '•'; color: #87ceeb; font-weight: bold;
+    display: inline-block; width: 1em; margin-left: -1em;
+  }
+</style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="header">
+      <h1>🥵 TODAY 🥶</h1>
+      <p>✨ 사용자님! '투데이' 앱과 활기찬 하루 시작! 🚀✨</p>
+    </div>
+    <div class="content" id="appContent"></div>
+    <div class="navbar">
+      <button id="weather-btn" class="active" onclick="showPage('weather')"><span class="icon">☀️</span>날씨</button>
+      <button id="onuri-btn" onclick="showPage('onuri')"><span class="icon">💬</span>오누리</button>
+      <button id="plans-btn" onclick="showPage('plans')"><span class="icon">🗓️</span>계획</button>
+      <button id="tips-btn" onclick="showPage('tips')"><span class="icon">🏆</span>꿀팁</button>
+      <button id="outfit-btn" onclick="showPage('outfit')"><span class="icon">👕</span>옷차림</button>
+    </div>
+  </div>
+  <script>
+    const OPENWEATHER_API_KEY = "8c003fea341bc554d55d5f73d49855b9";
+    const CITY_NAME = "Cheongju";
+    const COUNTRY_CODE = "KR";
+    const UNITS = "metric";
+    const LANG = "kr";
+    let currentWeatherData = null;
+    let userPlans = [];
+    let lastOnuriTalkTime = 0;
+    const ONURI_DIALOGUES = [
+      { message: "오늘은 물을 좀 많이 마시는 게 좋을 것 같아! 💧", emotion: "😃" },
+      { message: "립밤을 꼭 바르는 걸 추천해! 💋", emotion: "😐" },
+      { message: "미세먼지 심하니 마스크 꼭 챙겨! 😷", emotion: "😟" },
+      { message: "일찍 자고 일찍 일어나는 습관이 중요해! ☀️", emotion: "😃" },
+      { message: "따뜻한 옷으로 감기 조심하자! 🧣", emotion: "😟" },
+      { message: "하늘 한번 올려다보는 건 어때? ☁️", emotion: "😊" },
+      { message: "날씨가 쌀쌀하니 따뜻한 아메리카노 한 잔 어때? ☕", emotion: "🤔" },
+      { message: "오늘도 화이팅! 힘내라힘! 💪", emotion: "😄" },
+      { message: "즐거운 하루 되세요! ✨", emotion: "🤩" },
+      { message: "힘찬 내일을 위해 오늘을 즐겨봐요! 😊", emotion: "😁" }
+    ];
+    const ONURI_WAIT_EMOJI = "😅";
+    function getRandomOnuriDialogue() {
+      const now = Date.now();
+      if(now - lastOnuriTalkTime < 2000) {
+        return { message: "사용자님, 잠시만 기다려주세요! 다음 대사 준비중이에요!", emotion: ONURI_WAIT_EMOJI };
+      }
+      lastOnuriTalkTime = now;
+      return ONURI_DIALOGUES[Math.floor(Math.random()*ONURI_DIALOGUES.length)];
+    }
+    function renderOnuriPage() {
+      const dialogue = getRandomOnuriDialogue();
+      document.getElementById("appContent").innerHTML = `
+        <h2 class="page-title">💖 오누리에게 물어봐! 💖</h2>
+        <div class="onuri-display">
+          <div class="onuri-avatar" onclick="renderOnuriPage()">
+            ${dialogue.emotion}
+          </div>
+          <div class="onuri-message-bubble"><p>${dialogue.message}</p></div>
+          <button class="onuri-talk-btn" onclick="renderOnuriPage()">오누리와 대화하기</button>
+        </div>
+      `;
+    }
+    async function fetchWeatherData() {
+      const lastFetchDate = localStorage.getItem("lastWeatherFetchDate");
+      const cachedWeatherData = localStorage.getItem("cachedWeatherData");
+      const currentDate = new Date().toDateString();
+      if(lastFetchDate === currentDate && cachedWeatherData) {
+        currentWeatherData = JSON.parse(cachedWeatherData);
+        return { error: false, data: currentWeatherData };
+      }
+      try {
+        const url = `https://api.openweathermap.org/data/2.5/forecast?q=${CITY_NAME},${COUNTRY_CODE}&appid=${OPENWEATHER_API_KEY}&units=${UNITS}&lang=${LANG}`;
+        const response = await fetch(url);
+        if(!response.ok) throw new Error(`에러 코드: ${response.status}`);
+        const data = await response.json();
+        currentWeatherData = data.list[0];
+        localStorage.setItem("cachedWeatherData", JSON.stringify(currentWeatherData));
+        localStorage.setItem("lastWeatherFetchDate", currentDate);
+        return { error: false, data: currentWeatherData };
+      } catch(err) {
+        if(cachedWeatherData) {
+          currentWeatherData = JSON.parse(cachedWeatherData);
+          return { error: false, data: currentWeatherData, message: `⚠️ 새 날씨 정보 로딩 실패, 캐시된 데이터 표시중<br>${err.message}` };
+        }
+        return { error: true, message: `❌ 날씨 정보 불러오기 실패<br>${err.message}` };
+      }
+    }
+    async function renderWeatherPage() {
+      const appContent = document.getElementById("appContent");
+      appContent.innerHTML = `
+        <h2 class="page-title">✨ 오늘의 청주 날씨 ✨</h2>
+        <div id="weather-display" class="weather-summary">
+          <p>날씨 정보를 불러오는 중입니다... 🚀</p>
+        </div>
+        <button class="weather-refresh-btn" onclick="refreshWeather()">최신 날씨 받기</button>
+      `;
+      const weatherResult = await fetchWeatherData();
+      const weatherDisplay = document.getElementById("weather-display");
+      if(weatherResult.error) {
+        weatherDisplay.innerHTML = `<p class="error-message">${weatherResult.message}</p>`;
+      } else {
+        const data = weatherResult.data;
+        const weatherIconUrl = `https://openweathermap.org/img/wn/${data.weather[0].icon}@4x.png`;
+        const rawDescription = data.weather[0].description;
+        const displayDescription = (rawDescription === "박무")? "옅은 안개" : rawDescription;
+        weatherDisplay.innerHTML = `
+          <h2>${CITY_NAME}</h2>
+          <img class="weather-icon-large" src="${weatherIconUrl}" alt="${displayDescription}" />
+          <p class="temp-main">${Math.round(data.main.temp)}°C</p>
+          <p class="feels-like">체감 온도: ${Math.round(data.main.feels_like)}°C</p>
+          <p class="description">${displayDescription}</p>
+          <div class="weather-details">
+            <div><span class="label">최저 온도:</span><span class="value">${Math.round(data.main.temp_min)}°C</span></div>
+            <div><span class="label">최고 온도:</span><span class="value">${Math.round(data.main.temp_max)}°C</span></div>
+            <div><span class="label">습도:</span><span class="value">${data.main.humidity}%</span></div>
+            <div><span class="label">바람 속도:</span><span class="value">${data.wind.speed} m/s</span></div>
+          </div>
+        `;
+      }
+    }
+    async function refreshWeather() {
+      localStorage.removeItem("lastWeatherFetchDate");
+      localStorage.removeItem("cachedWeatherData");
+      await renderWeatherPage();
+    }
+    function addPlan() {
+      const planInput = document.getElementById('planInput');
+      const planTimeInput = document.getElementById('planTime');
+      const planText = planInput.value.trim();
+      const planTime = planTimeInput.value.trim();
+      if(planText){
+        userPlans.push({text:planText,time:planTime?planTime:"시간 미정"});
+        planInput.value='';planTimeInput.value='';
+        renderPlansPage();
+      }else{
+        alert("계획 내용을 입력해주세요!");
+      }
+    }
+    function getOutfitRecommendation(temperature, description) {
+        const recommendations = { 상의: [], 하의: [], 신발: [], 용품: [], 그외: [] };
+        const lowerDescription = description.toLowerCase();
+        if (temperature <= 0) { recommendations.상의.push("두꺼운 패딩, 목폴라, 히트텍, 기모 스웨터"); recommendations.하의.push("기모 바지, 두꺼운 스타킹/레깅스"); recommendations.신발.push("방한 부츠, 어그부츠"); recommendations.용품.push("목도리, 장갑, 귀도리, 핫팩"); }
+        else if (temperature <= 5) { recommendations.상의.push("두꺼운 코트, 가죽자켓, 니트, 경량 패딩"); recommendations.하의.push("기모 청바지, 두꺼운 슬랙스"); recommendations.신발.push("워커, 앵클부츠"); recommendations.용품.push("장갑, 목도리"); }
+        else if (temperature <= 9) { recommendations.상의.push("트렌치코트, 야상, 두꺼운 가디건, 스웨터"); recommendations.하의.push("스타킹, 두꺼운 면바지"); recommendations.신발.push("운동화, 로퍼"); recommendations.용품.push("스카프"); }
+        else if (temperature <= 16) { recommendations.상의.push("자켓, 가디건, 맨투맨, 얇은 니트"); recommendations.하의.push("청바지, 면바지"); recommendations.신발.push("운동화, 단화"); }
+        else if (temperature <= 22) { recommendations.상의.push("얇은 가디건, 긴팔 셔츠, 블라우스, 면티"); recommendations.하의.push("반바지, 면바지, 청바지"); recommendations.신발.push("운동화, 샌들"); }
+        else if (temperature <= 27) { recommendations.상의.push("반팔, 얇은 셔츠, 린넨 셔츠"); recommendations.하의.push("반바지, 치마"); recommendations.신발.push("샌들, 슬리퍼"); recommendations.용품.push("양산, 선글라스"); }
+        else { recommendations.상의.push("민소매, 아주 얇은 반팔"); recommendations.하의.push("아주 짧은 반바지, 시원한 소재 치마"); recommendations.용품.push("모자, 선크림, 휴대용 선풍기"); }
+        if (lowerDescription.includes("비") || lowerDescription.includes("소나기")) { recommendations.용품.push("우산, 레인코트, 방수 신발"); }
+        if (lowerDescription.includes("눈")) { recommendations.용품.push("장갑, 목도리, 방수 신발/부츠"); }
+        if (lowerDescription.includes("바람")) { recommendations.그외.push("바람막이, 스카프"); }
+        if (lowerDescription.includes("흐림") || lowerDescription.includes("구름")) { recommendations.그외.push("간절기용 겉옷"); }
+        if (lowerDescription.includes("맑음")) { recommendations.용품.push("선글라스"); }
+        return recommendations;
+    }
+    async function renderOutfitPage() {
+      const appContent = document.getElementById("appContent");
+      let outfitHtml = '';
+      if(!currentWeatherData){ // 날씨 데이터가 없는 경우 다시 가져오기 시도
+        const weatherResult=await fetchWeatherData();
+        if(weatherResult.error){ // 가져오기 실패 시 에러 메시지
+          outfitHtml = `<p class="error-message">❌ 날씨 정보를 불러오지 못해 옷차림 추천이 어려워요!<br>${weatherResult.message}</p>`;
+        }else{ // 가져오기 성공 시 데이터 업데이트
+          currentWeatherData=weatherResult.data;
+        }
+      }
+      if(currentWeatherData){ // 날씨 데이터가 있는 경우에만 옷차림 추천 생성
+        const temp=currentWeatherData.main.temp;
+        const desc=currentWeatherData.weather[0].description;
+        const outfit=getOutfitRecommendation(temp,desc);
+        outfitHtml=`
+          <div class="current-weather-info">
+            <p>현재 날씨: <b>${Math.round(temp)}°C</b>, ${desc}</p>
+          </div>
+          ${Object.entries(outfit).map(([cat,items])=>`
+            <div class="category-recommendation">
+              <h3>${cat}</h3>
+              <ul>
+                ${items.length>0?items.map(i=>`<li>${i}</li>`).join(''):'<li>특별한 추천이 없어요!</li>'}
+              </ul>
+            </div>
+          `).join('')}
+        `;
+      } else if (!outfitHtml) { // weatherData가 없으면서 outfitHtml도 비어있을 경우 기본 에러 메시지
+         outfitHtml = `<p class="error-message">날씨 정보를 가져올 수 없어 옷차림 추천이 어렵습니다. 날씨 탭에서 확인해주세요.</p>`;
+      }
+      appContent.innerHTML = `
+        <h2 class="page-title">👚 날씨별 옷차림 추천 👖</h2>
+        ${outfitHtml}
+      `;
+    }
+    function renderPlansPage() {
+      const appContent = document.getElementById("appContent");
+      let planListHtml = '';
+      if(userPlans.length === 0){
+        planListHtml = '<p class="no-plans">아직 계획이 없어요. 새로운 계획을 추가해 보세요!</p>';
+      } else {
+        userPlans.forEach(p=>{
+          planListHtml += `<div class="plan-item"><strong>${p.text}</strong><span>시간: ${p.time}</span></div>`;
+        });
+      }
+      appContent.innerHTML = `
+        <h2 class="page-title">📝 오늘의 계획 관리 📝</h2>
+        <div class="plan-input-section">
+          <div><label for="planInput">내용:</label><input type="text" id="planInput" placeholder="새로운 계획을 입력하세요"></div>
+          <div><label for="planTime">시간:</label><input type="text" id="planTime" placeholder="예) 14:00, 점심 식사 후"></div>
+          <button class="plan-add-btn" onclick="addPlan()">계획 추가</button>
+        </div>
+        <div class="plan-list">
+          <h3>내 계획 목록</h3>
+          ${planListHtml}
+        </div>
+      `;
+    }
+    function renderTipsPage() {
+      const appContent = document.getElementById("appContent");
+      const tipsHtml = `
+        <h2 class="page-title">💡 유용한 꿀팁! 💡</h2>
+        <div class="tips-ranking">
+          <div class="rank-item"><span class="medal">🥇</span> 실내 적정 습도는 40~60% 유지! 감기 예방에 좋아요! 🌬️</div>
+          <div class="rank-item silver"><span class="medal">🥈</span> 외출 전 미세먼지 확인은 필수! 나쁜 날엔 마스크 잊지 마세요! 😷</div>
+          <div class="rank-item bronze"><span class="medal">🥉</span> 비 오는 날에는 발수 스프레이 사용! 신발이 젖는 걸 막아줘요! 👟</div>
+        </div>
+        <div class="other-tips">
+          <h3>더 많은 팁!</h3>
+          <ul>
+            <li>자외선 지수 높을 땐 모자, 선글라스 필수! 피부를 보호해요! 😎</li>
+            <li>환절기 일교차 조심! 얇은 옷 여러 겹이 최고! 🧣</li>
+            <li>건조한 날엔 가습기 켜기! 피부와 목 건강을 지켜줘요! 💦</li>
+            <li>비 소식 전엔 항상 우산 확인! 미리미리 준비해요! ☔</li>
+            <li>폭염 시에는 물 자주 마시기! 탈수 예방에 중요해요! 💧</li>
+            <li>한파 때는 옷 여러 겹 겹쳐 입기! 체온 유지가 중요해요! 🧤</li>
+            <li>야외 활동 시 날씨 앱 미리 확인! 즐거운 하루를 계획해요! 📱</li>
+          </ul>
+        </div>
+      `;
+      appContent.innerHTML = tipsHtml;
+    }
+    function showPage(pageId){
+      document.querySelectorAll('.navbar button').forEach(b=>b.classList.remove('active'));
+      document.getElementById(`${pageId}-btn`).classList.add('active');
+      document.getElementById("appContent").innerHTML = ''; // 이전 내용을 확실히 비워주는 코드 강화!
+      switch(pageId){
+        case 'weather':renderWeatherPage();break;
+        case 'onuri':renderOnuriPage();break;
+        case 'plans':renderPlansPage();break;
+        case 'tips':renderTipsPage();break;
+        case 'outfit':renderOutfitPage();break;
+        default:document.getElementById('appContent').innerHTML='<p>페이지를 찾을 수 없습니다.</p>';
+      }
+    }
+    document.addEventListener('DOMContentLoaded',()=>{showPage('weather');});
+  </script>
+</body>
+</html>
